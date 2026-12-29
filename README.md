@@ -1,152 +1,141 @@
+# 🎓 CampusFlow — Student Management REST API
 
-# 🎓 Student Management REST API
+A full-stack student directory built with **Node.js, Express.js, and MySQL**, featuring a responsive dark dashboard. Create, view, search, update, and delete student records through a REST API.
 
-A professional RESTful API designed to manage student information efficiently using **Node.js, Express.js, and MySQL**.
+## Features
+- Student registration with server-side validation.
+- View all students and retrieve a student by ID.
+- Search by name, email, course, or department; filter by status.
+- Update and delete student records.
+- MySQL persistence using a connection pool and parameterized queries.
+- Responsive dashboard with live statistics, edit/delete actions, and toast feedback.
+- Postman collection included for API testing.
 
-This project provides complete CRUD (Create, Read, Update, Delete) operations, allowing users to register students, retrieve student records, update details, and delete records through structured API endpoints.
+## Requirements
+- Node.js 18 or later and npm
+- XAMPP with MySQL/MariaDB enabled (or another compatible MySQL server)
+- Postman (optional, for API testing)
 
----
+## 1. Create the database
+Start **MySQL** in XAMPP, open `http://localhost/phpmyadmin`, select the **SQL** tab, open `sql/schema.sql`, paste its contents, and click **Go**. This project expects the `students` table columns defined in that script. If you previously created a different `students` table using an older SQL example, back up any records you need, drop that old `students` table in phpMyAdmin, and then run the current `sql/schema.sql`.
 
-## 🚀 Project Overview
+You can also open MySQL Workbench or the MySQL command line and run the script:
 
-The Student Management REST API is developed to simplify student record management through a backend application connected to a MySQL database.
-
-It provides reliable API endpoints for managing student information and supports testing through Postman.
-
-## ✨ Key Features
-
-- 📝 Student Registration – Add new student records.
-- 📋 View Students – Retrieve all registered students.
-- 🔍 Search Students – Find student records using API requests.
-- ✏️ Update Details – Modify existing student information.
-- 🗑️ Delete Students – Remove student records.
-- 🗄️ MySQL Integration – Store and manage student data.
-- 🔗 RESTful API Architecture – Organized API endpoints.
-- ⚡ API Health Check – Verify server availability and status.
-
-## 🛠️ Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Node.js | Backend runtime environment |
-| Express.js | REST API development |
-| MySQL | Database management |
-| JavaScript | Backend programming |
-| Postman | API testing |
-| HTML, CSS | Frontend interface (if included) |
-
-## 📁 Project Structure
-
-```text
-Student-Management-REST-API/
-│
-├── config/
-│   └── db.js
-│
-├── routes/
-│   └── students.js
-│
-├── public/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
-├── server.js
-├── package.json
-├── package-lock.json
-└── README.md
+```sql
+SOURCE /full/path/to/student-management-rest-api/sql/schema.sql;
 ```
 
-## ⚙️ Installation & Setup
+Alternatively, open `sql/schema.sql` in MySQL Workbench and execute it. This creates the `student_management` database and `students` table, plus three optional sample records.
 
-### 1. Clone the Repository
+## 2. Configure environment variables
+In the project folder, create a copy of `.env.example` named `.env`, then enter your local MySQL details:
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+```env
+PORT=5000
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=student_management
+DB_PORT=3306
 ```
 
-### 2. Navigate to the Project
+Do not share or commit your `.env` file.
 
-```bash
-cd Student-Management-REST-API
-```
-
-### 3. Install Dependencies
+## 3. Install and run
+Open a terminal in this project folder:
 
 ```bash
 npm install
+npm start
 ```
 
-### 4. Configure MySQL Database
-
-- Start your MySQL server.
-- Create the required database.
-- Configure your database name, username, password and host in the database configuration file.
-- Ensure the required student table exists.
-
-### 5. Start the Server
+For development with automatic restarts:
 
 ```bash
-node server.js
+npm install
+npm run dev
 ```
 
-The server will run at:
+For a default XAMPP installation, the MySQL username is usually `root` and the password is blank; keep `DB_PASSWORD=` empty unless you set a password. Save the copied file as `.env` (not `.env.example`). Open **http://localhost:5000** to use the CampusFlow dashboard. The server verifies the database connection before it starts listening. If the database is unavailable, check XAMPP MySQL and `.env`.
+
+## REST API endpoints
+Base URL: `http://localhost:5000/api`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Check API status |
+| GET | `/students` | List students |
+| GET | `/students?search=anu` | Search students |
+| GET | `/students?status=Active` | Filter by status |
+| GET | `/students/:id` | Retrieve one student |
+| POST | `/students` | Register a student |
+| PUT | `/students/:id` | Update a student |
+| DELETE | `/students/:id` | Delete a student |
+
+### Example POST / PUT JSON body
+
+```json
+{
+  "full_name": "Ananya Sharma",
+  "email": "ananya@example.com",
+  "phone": "9876543210",
+  "course": "B.Tech",
+  "year_of_study": 2,
+  "department": "Computer Science",
+  "status": "Active"
+}
+```
+
+Successful creation returns HTTP `201`; successful reads and updates return `200`. Validation errors return `400`, duplicate email returns `409`, missing student returns `404`, and unexpected server errors return `500`.
+
+## Test with Postman
+1. Start the Express server and confirm MySQL is running.
+2. In Postman, choose **Import** and select `postman/Student-Management-API.postman_collection.json`.
+3. Run the health check, then try GET, POST, GET by ID, PUT, and DELETE requests.
+4. For POST and PUT, use the JSON example above. Replace `:id` with an existing student ID for update/delete.
+
+The collection uses `http://localhost:5000` as its base URL.
+
+## Project structure
 
 ```text
-http://localhost:5000
+student-management-rest-api/
+├── config/
+│   └── db.js
+├── postman/
+│   └── Student-Management-API.postman_collection.json
+├── public/
+│   ├── app.js
+│   ├── index.html
+│   └── styles.css
+├── routes/
+│   └── students.js
+├── sql/
+│   └── schema.sql
+├── .env.example
+├── .gitignore
+├── package.json
+├── README.md
+└── server.js
 ```
 
-## 🔗 API Endpoints
+## New features
+- Attendance, fee and marks records (`GET`/`POST /api/records/{attendance|fees|marks}`, `DELETE .../:id`)
+- Analytics (`GET /api/records/stats`) and CSV export (`GET /api/records/export/students.csv`)
+- Purple glass theme and a task checklist
+- New files: `routes/records.js`, `sql/features.sql` (tables are created at startup), `public/features.js`, `public/theme.css`
 
-Base URL: `http://localhost:5000`
+- Planner for notices, exams and classes (`GET`/`POST /api/board`, `DELETE /api/board/:id`)
+- Top marks list, five themes, animations and image cards
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/health` | Check API status |
-| POST | `/api/students` | Register a student |
-| GET | `/api/students` | Retrieve students |
-| PUT | `/api/students/:id` | Update student details |
-| DELETE | `/api/students/:id` | Delete a student |
+## How to complete this task
+1. Develop the API with Node.js, Express.js and MySQL.
+2. Copy `.env.example` to `.env`, run `sql/schema.sql`, then `npm install` and `npm start`.
+3. Import the Postman collection and test each request.
+4. Optional YouTube reference only. Build your own implementation.
+5. Submit your GitHub repository and LinkedIn post links on the dashboard.
 
-*Note: Endpoint paths should match your actual backend implementation.*
-
-## 🧪 API Testing
-
-API endpoints can be tested using **Postman**.
-
-Testing includes:
-- GET requests
-- POST requests
-- PUT requests
-- DELETE requests
-- Database connectivity verification
-
-## 🎯 Project Objectives
-
-- Understand RESTful API development.
-- Implement CRUD operations.
-- Integrate Node.js with MySQL.
-- Manage student information efficiently.
-- Gain practical backend development experience.
-
-## 🔮 Future Enhancements
-
-- Student authentication and authorization.
-- Input validation and error handling.
-- Pagination and advanced search.
-- Role-based access control.
-- API documentation using Swagger.
-
-## 👩‍💻 Developed By
-
-**Rubika Sakthi M**
-
-Computer Science and Engineering Student
-
-## ⭐ Conclusion
-
-This project demonstrates practical knowledge of backend development, REST API architecture, database integration, and API testing using modern web technologies.
-
----
-
-⭐ If you find this project useful, consider giving it a star!
+## Notes
+- The dashboard is served by Express from the `public` directory; no separate frontend server is needed.
+- Student data is stored in MySQL, not browser local storage.
+- This is an educational starter project. Before production use, add authentication/authorization, rate limiting, stricter phone validation, logging, HTTPS, and database backups.

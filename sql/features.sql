@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS attendance (
+  id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL, day DATE NOT NULL,
+  state ENUM('Present','Absent','Late') NOT NULL,
+  UNIQUE KEY one_per_day (student_id, day),
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS fees (
+  id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL, amount DECIMAL(10,2) NOT NULL, paid_on DATE NOT NULL,
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS marks (
+  id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL, subject VARCHAR(100) NOT NULL, score DECIMAL(5,2) NOT NULL,
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE)
+;
+CREATE TABLE IF NOT EXISTS board (
+  id INT AUTO_INCREMENT PRIMARY KEY, kind ENUM('notice','exam','class') NOT NULL,
+  title VARCHAR(120) NOT NULL, day DATE NOT NULL, detail VARCHAR(200))
